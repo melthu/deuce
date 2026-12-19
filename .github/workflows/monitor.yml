@@ -41,7 +41,16 @@ jobs:
         run: |
           set +e
           python tools/monitor_site.py "https://melthu.github.io/deuce/" | tee "$RUNNER_TEMP/report.txt"
-          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          status=${PIPESTATUS[0]}
+          if [ "$status" != 0 ]; then
+            # GitHub Pages sometimes answers a single file with a 503 for a
+            # moment. Look again after two minutes before raising an issue.
+            echo "Failed once; checking again in 2 minutes."
+            sleep 120
+            python tools/monitor_site.py "https://melthu.github.io/deuce/" | tee "$RUNNER_TEMP/report.txt"
+            status=${PIPESTATUS[0]}
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
 
       - name: Open, update or close the issue
         env:
