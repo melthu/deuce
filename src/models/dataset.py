@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 # Round-name canonicalisation lives in the pipeline because feature engineering
 # needs it too, to put a tournament's rows in round order before its
 # chronological prepasses run. Re-exported below so every existing
-# `from src.modeling.dataset import ROUND_ALIASES` keeps working.
+# `from src.models.dataset import ROUND_ALIASES` keeps working.
 from src.pipeline.feature_engineering import ROUND_ALIASES
 from src.pipeline import rounds
 

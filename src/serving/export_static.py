@@ -33,11 +33,11 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))))  # repo root
 
-from src.modeling.dataset import CONT_COLS, encode_split, load_training_frame
+from src.models.dataset import CONT_COLS, encode_split, load_training_frame
 from src.pipeline.feature_engineering import order_by_round
 from src.pipeline import rounds
 from src.pipeline.player_names import fold_ascii
-from src.modeling import kalman_model
+from src.models.kalman import model as kalman_model
 from src.serving.simulate import (
     GROUP_ROUND,
     ROUND_ORDER,
@@ -79,7 +79,7 @@ EXPORT_VERSION = 14
 # never have produced. The lucky-loser fix in simulate.py would otherwise have
 # reached no existing tournament.
 _CODE = ("src/serving/export_static.py", "src/serving/simulate.py",
-         "src/pipeline/rounds.py", "src/modeling/kalman_model.py",
+         "src/pipeline/rounds.py", "src/models/kalman/model.py",
          "data/external/extra_events.csv", "data/external/junior_events.csv",
          "data/external/bwf_ranking_points.csv", "data/external/bwf_ranking_lists.csv")
 
@@ -858,7 +858,7 @@ def main():
                 os.remove(os.path.join(tdir, f))
 
     nat_map = load_nat_map(raw)
-    from src.modeling.dataset import get_train_val_datasets
+    from src.models.dataset import get_train_val_datasets
     _, _, _, global_pre = get_train_val_datasets(DATA_PATH)
     # Rating state for every row, attached to df as player columns, and the
     # point-in-time fits. Built from the whole raw file in playing order.

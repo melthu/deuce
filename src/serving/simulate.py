@@ -27,14 +27,14 @@ import re
 import numpy as np
 import pandas as pd
 
-from src.modeling.dataset import get_train_val_datasets, load_training_frame
+from src.models.dataset import get_train_val_datasets, load_training_frame
 from src.pipeline import rounds
-from src.modeling import kalman_model
+from src.models.kalman import model as kalman_model
 from src.pipeline import elo as elo_model
 from src.pipeline.feature_engineering import EMA_ALPHA
 
 DATA_PATH  = "data/processed/final_training_data.csv"
-MODEL_PATH = "models/best_model.pkl"
+MODEL_PATH = "src/models/gbt/best_model.pkl"
 
 DEFAULT_TOUR_DATE = "2026-02-24"   # German Open 2026
 DEFAULT_TIER      = 300
@@ -307,7 +307,7 @@ def build_time_zero_state(df, tour_date, tier=None):
                     "rubber_game_rate": float(row.get(f"player_{side}_rubber_game_rate", 0.0)),
                     "avg_margin":       float(row.get(f"player_{side}_avg_victory_margin", 0.0)),
                     "seed":             float(row.get(f"player_{side}_seed", 0.0)),
-                    # Kalman rating state (src/modeling/kalman_model.py),
+                    # Kalman rating state (src/models/kalman/model.py),
                     # present when the exporter attached it to the frame.
                     "k_mu":             float(row.get(f"player_{side}_k_mu", 0.0)),
                     "k_P":              float(row.get(f"player_{side}_k_P", 0.01)),

@@ -48,7 +48,7 @@ def test_pending_rows_carry_features_but_are_excluded_from_training(df):
     Pending matches are published draws with no result. They must get features
     (the site predicts them) but never become training rows.
     """
-    from src.modeling.dataset import load_training_frame
+    from src.models.dataset import load_training_frame
 
     pending = df[df["is_pending"] == 1]
     if pending.empty:

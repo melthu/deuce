@@ -63,7 +63,7 @@
   },
   "kalman_rankings": {
    "about": "Kalman, extra events, juniors and BWF ranking points: `kalman_juniors` plus the log of each player's BWF ranking points from the last list published before the tournament started (A minus B).",
-   "commit": "cca186b",
+   "commit": "2feef04",
    "delta": "incumbent",
    "metrics": {
     "accuracy": 0.682059739783764,
@@ -73,7 +73,7 @@
     "log_loss": 0.5867387210202187,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-20",
    "source": "84dd1356d35e"
   },
   "p6": {
@@ -92,8 +92,8 @@
    "source": "b4c264ee49d2"
   },
   "production": {
-   "about": "The model the site shipped until Dec 2026: the tuned LightGBM from models/best_params.json on all 31 engineered features plus tier, round and player ids, trained on mirrored rows (each match seen from both sides), as src/modeling/promote.py does.",
-   "commit": "cca186b",
+   "about": "The model the site shipped until Dec 2026: the tuned LightGBM from src/models/gbt/best_params.json on all 31 engineered features plus tier, round and player ids, trained on mirrored rows (each match seen from both sides), as src/models/gbt/promote.py does.",
+   "commit": "2feef04",
    "delta": "+0.0156 [+0.0097, +0.0214]",
    "metrics": {
     "accuracy": 0.6708814366868243,
@@ -103,8 +103,8 @@
     "log_loss": 0.6023425286523671,
     "n": 5457
    },
-   "recorded": "2026-12-17",
-   "source": "d6e139614cb5"
+   "recorded": "2026-12-20",
+   "source": "78646c23e8ad"
   }
  },
  "n": 5457,

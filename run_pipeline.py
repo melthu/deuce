@@ -14,11 +14,11 @@ FEATURE_STEPS = [
 ]
 
 TRAIN_STEPS = [
-    ("Selecting & retraining best model (xgb/lgbm/catboost)", "src/modeling/promote.py"),
+    ("Selecting & retraining best model (xgb/lgbm/catboost)", "src/models/gbt/promote.py"),
 ]
 
 TUNE_STEPS = [
-    ("Optuna hyperparameter search (XGBoost + LightGBM)", "src/modeling/tune_hyperparams.py"),
+    ("Optuna hyperparameter search (XGBoost + LightGBM)", "src/models/gbt/tune_hyperparams.py"),
 ]
 
 
@@ -76,7 +76,7 @@ def main():
             print(f"\n[tune] Running Optuna hyperparameter search (all models, 50 trials)...")
             step_start = time.time()
             result = subprocess.run(
-                [sys.executable, "src/modeling/tune_hyperparams.py",
+                [sys.executable, "src/models/gbt/tune_hyperparams.py",
                  "--model", "all", "--trials", "50", "--retrain"],
                 capture_output=False,
             )
@@ -86,7 +86,7 @@ def main():
                 sys.exit(result.returncode)
             print(f"[tune] Done in {elapsed:.1f}s")
             # Re-select the production model with the newly tuned params
-            run_steps([("Selecting best model", "src/modeling/promote.py")],
+            run_steps([("Selecting best model", "src/models/gbt/promote.py")],
                       step_offset=0, total_steps=1)
 
     total = time.time() - pipeline_start

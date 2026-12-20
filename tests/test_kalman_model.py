@@ -1,5 +1,5 @@
 """
-The site's model (src/modeling/kalman_model.py) must be the model the eval
+The site's model (src/models/kalman/model.py) must be the model the eval
 scored (evaluation/candidates/kalman_rankings.py): same ratings, same inputs,
 same predictions. If one is changed without the other, this fails.
 """
@@ -12,7 +12,7 @@ import pytest
 from evaluation import harness as H
 from evaluation.candidates import kalman_rankings
 from evaluation.candidates._common import walk_forward
-from src.modeling import kalman_model as KM
+from src.models.kalman import model as KM
 
 
 @pytest.fixture(scope="module")

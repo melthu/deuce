@@ -4,30 +4,30 @@ Production model selection + promotion.
 Benchmarks every candidate model type (Optuna-tuned params where available)
 on a temporal holdout - train < latest season, validate on the latest
 season - then retrains the WINNER on all completed matches and writes it to
-models/best_model.pkl (the dashboard's preloaded model for upcoming
+src/models/gbt/best_model.pkl (the dashboard's preloaded model for upcoming
 tournaments).
 
 Run weekly by .github/workflows/update-data.yml, so the production model
 type is re-decided automatically as the current season's validation data
 grows.
 
-    python3 src/modeling/promote.py
+    python3 src/models/gbt/promote.py
 """
 import sys
 import os
 import json
 import pickle
-sys.path.insert(0, os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))))  # repo root
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))))))  # repo root
 
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-from src.modeling.dataset import encode_split, fit_preprocessors, load_training_frame
+from src.models.dataset import encode_split, fit_preprocessors, load_training_frame
 
 DATA_PATH       = "data/processed/final_training_data.csv"
-BEST_MODEL_PATH = "models/best_model.pkl"
-PARAMS_PATH     = "models/best_params.json"
+BEST_MODEL_PATH = "src/models/gbt/best_model.pkl"
+PARAMS_PATH     = "src/models/gbt/best_params.json"
 
 # Fallbacks when best_params.json lacks an entry
 DEFAULT_PARAMS = {

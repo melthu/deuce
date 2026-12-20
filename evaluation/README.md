@@ -27,7 +27,7 @@ tournaments are scraped, and every run re-scores the incumbent on the same
 matches, so tournaments played after a change are its fresh check.
 
 Each result is shown against the **incumbent** (`kalman_rankings`, the model
-the site ships, served by `src/modeling/kalman_model.py`) as a difference with a 95% interval. The interval comes from a
+the site ships, served by `src/models/kalman/model.py`) as a difference with a 95% interval. The interval comes from a
 bootstrap that resamples whole tournaments, because matches inside one event
 are not independent. If the interval crosses zero, the change is noise.
 
@@ -55,7 +55,7 @@ again. If any prediction up to the cut moves, the run fails with `LEAK`.
    (`make eval MODEL=<name> ARGS="--since <date recorded>"`).
 5. Record (`--record`) and commit the leaderboard with the change. The tests in
    `tests/test_eval.py` fail if a candidate's code changed after its score was recorded.
-6. Shipping a winner means wiring it into `src/modeling/promote.py` and the
+6. Shipping a winner means wiring it into `src/models/gbt/promote.py` and the
    exporter, then making it the `INCUMBENT` in `harness.py`.
 
 ## Current candidates
