@@ -3,23 +3,23 @@ import os
 import json
 import pickle
 import argparse
-sys.path.insert(0, os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))))  # repo root
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))))))  # repo root
 
 import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score
 
-from src.modeling.dataset import extract_numpy, get_train_val_datasets, load_training_frame, \
+from src.models.dataset import extract_numpy, get_train_val_datasets, load_training_frame, \
     fit_preprocessors, encode_split
 import numpy as np
 
 DATA_PATH       = "data/processed/final_training_data.csv"
-MODEL_PATH      = "models/best_xgb.pkl"
-BEST_MODEL_PATH = "models/best_model.pkl"
-PARAMS_PATH     = "models/best_params.json"
+MODEL_PATH      = "src/models/gbt/best_xgb.pkl"
+BEST_MODEL_PATH = "src/models/gbt/best_model.pkl"
+PARAMS_PATH     = "src/models/gbt/best_params.json"
 
-# Fallback hyperparameters when models/best_params.json has no xgb entry
+# Fallback hyperparameters when src/models/gbt/best_params.json has no xgb entry
 DEFAULT_PARAMS = {
     "n_estimators":     2000,
     "learning_rate":    0.03,
@@ -115,7 +115,7 @@ if __name__ == "__main__":
                         help="Train on all completed matches (no holdout) - "
                              "used by the scheduled retrain")
     parser.add_argument("--promote", action="store_true",
-                        help="Also write the model to models/best_model.pkl "
+                        help="Also write the model to src/models/gbt/best_model.pkl "
                              "as the app's preloaded model")
     args = parser.parse_args()
     train(full_data=args.full_data, promote=args.promote)

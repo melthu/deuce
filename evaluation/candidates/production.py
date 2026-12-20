@@ -1,17 +1,17 @@
-"""The model the site shipped until Dec 2026: the tuned LightGBM from models/best_params.json on
+"""The model the site shipped until Dec 2026: the tuned LightGBM from src/models/gbt/best_params.json on
 all 31 engineered features plus tier, round and player ids, trained on
-mirrored rows (each match seen from both sides), as src/modeling/promote.py
+mirrored rows (each match seen from both sides), as src/models/gbt/promote.py
 does. At prediction time both orientations are averaged, as the simulator
 does. Refit at the start of each season on everything before it.
 
 promote.py re-picks between LightGBM, XGBoost and CatBoost by one season's
-AUC; LightGBM is the current pick (models/best_model.pkl) and the only one
+AUC; LightGBM is the current pick (src/models/gbt/best_model.pkl) and the only one
 reproduced here."""
 import numpy as np
 import pandas as pd
 
-from src.modeling.dataset import encode_split, fit_preprocessors
-from src.modeling.promote import build_model, load_all_params
+from src.models.dataset import encode_split, fit_preprocessors
+from src.models.gbt.promote import build_model, load_all_params
 from src.pipeline import rounds
 from src.pipeline.data_loader import SWAP_PAIRS
 

@@ -23,12 +23,11 @@ data/processed/
 site/data/
 
 # --- Models ---
-# Only the promoted model and the Optuna params are tracked. The per-candidate
-# pickles are benchmark artifacts rebuilt by `make train`, and the weekly
-# workflow only ever commits best_model.pkl.
-models/*
-!models/best_model.pkl
-!models/best_params.json
+# One folder per model under src/models/. For the gradient-boosted model only
+# the promoted pickle and the Optuna params are tracked; the per-candidate
+# pickles are benchmark artifacts rebuilt by `make train`.
+src/models/*/*.pkl
+!src/models/gbt/best_model.pkl
 tools/results/
 notes.md
 explainer.html

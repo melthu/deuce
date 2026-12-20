@@ -34,7 +34,6 @@ on:
       - "site/**"
       - "src/**"
       - "data/**"
-      - "models/**"
       - "constraints.txt"
       - "tools/**"
       - ".github/workflows/update-data.yml"
@@ -125,14 +124,14 @@ jobs:
 
       - name: Select & retrain production model (best of xgb/lgbm/catboost)
         if: steps.diff.outputs.changed == 'true' && steps.depth.outputs.full == 'true'
-        run: python src/modeling/promote.py
+        run: python src/models/gbt/promote.py
 
       - name: Commit & push
         if: steps.diff.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/config data/raw models/best_model.pkl
+          git add data/config data/raw src/models/gbt/best_model.pkl
           git commit -m "Auto-refresh: new tournament data + retrained model ($(date -u +%F))"
           # A merge can land on main while this run scrapes; the 2026-12-11
           # refresh lost its data to "rejected (fetch first)". Replay this

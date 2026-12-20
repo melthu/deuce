@@ -17,8 +17,8 @@ import numpy as np
 from matplotlib.lines import Line2D
 from sklearn.metrics import roc_auc_score
 
-from src.modeling.dataset import fit_preprocessors, load_training_frame
-from src.modeling.promote import DATA_PATH, build_model, encode_xy, load_all_params
+from src.models.dataset import fit_preprocessors, load_training_frame
+from src.models.gbt.promote import DATA_PATH, build_model, encode_xy, load_all_params
 
 OUT_DIR   = os.path.dirname(os.path.abspath(__file__))
 TEST_YEAR = 2026

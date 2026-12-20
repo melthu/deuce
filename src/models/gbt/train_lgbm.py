@@ -1,7 +1,7 @@
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))))  # repo root
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))))))  # repo root
 
 import json
 import pickle
@@ -9,11 +9,11 @@ import pickle
 import lightgbm as lgb
 from sklearn.metrics import roc_auc_score
 
-from src.modeling.dataset import extract_numpy, get_train_val_datasets
+from src.models.dataset import extract_numpy, get_train_val_datasets
 
 DATA_PATH   = "data/processed/final_training_data.csv"
-MODEL_PATH  = "models/best_lgbm.pkl"
-PARAMS_PATH = "models/best_params.json"
+MODEL_PATH  = "src/models/gbt/best_lgbm.pkl"
+PARAMS_PATH = "src/models/gbt/best_params.json"
 
 DEFAULT_PARAMS = {
     "n_estimators":      2000,

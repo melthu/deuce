@@ -113,7 +113,7 @@ def fitted(df, raw, tournament):
 
 
 def _fit_for(df, raw, pair):
-    from src.modeling.pit_model import train_point_in_time
+    from src.models.gbt.pit_model import train_point_in_time
     from src.serving.export_static import load_nat_map
     from src.serving.simulate import build_h2h_lookups, build_time_zero_state
 

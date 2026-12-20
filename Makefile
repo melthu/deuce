@@ -12,8 +12,8 @@ update:      ## Incremental refresh: new/pending/recent tournaments only
 features:    ## Re-engineer features + mirror dataset
 	python3 run_pipeline.py --features
 
-train:       ## Benchmark xgb/lgbm/catboost, retrain the best into models/best_model.pkl
-	python3 src/modeling/promote.py
+train:       ## Benchmark xgb/lgbm/catboost, retrain the best into src/models/gbt/best_model.pkl
+	python3 src/models/gbt/promote.py
 
 export:      ## Precompute the static site payload (incremental; --force to rebuild)
 	python3 src/serving/export_static.py $(ARGS)
@@ -31,10 +31,10 @@ simulate:    ## Monte Carlo simulation CLI (override: make simulate ARGS="--date
 	python3 src/serving/simulate.py $(ARGS)
 
 cv:          ## Run rolling 3-fold temporal cross-validation
-	python3 src/modeling/temporal_cv.py
+	python3 src/models/gbt/temporal_cv.py
 
 tune:        ## Optuna hyperparameter search (50 trials) + retrain best models
-	python3 src/modeling/tune_hyperparams.py --model all --trials 50 --retrain
+	python3 src/models/gbt/tune_hyperparams.py --model all --trials 50 --retrain
 
 eval:        ## Score models from 2021 to the latest match (MODEL="kalman" for one; see evaluation/README.md)
 	python3 -m evaluation.run $(MODEL) $(ARGS)

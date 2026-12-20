@@ -11,8 +11,8 @@ prediction on the site is reproducible from the same code that made it.
 """
 import pandas as pd
 
-from src.modeling.dataset import encode_split, fit_preprocessors
-from src.modeling.train_xgb import load_tuned_params
+from src.models.dataset import encode_split, fit_preprocessors
+from src.models.gbt.train_xgb import load_tuned_params
 
 # Below this many completed rows a point-in-time fit is not worth trusting;
 # callers fall back to the preloaded model.

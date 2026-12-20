@@ -10,15 +10,15 @@ CLI flags:
   --retrain                  after tuning, retrain on the full training split
                              and overwrite the per-model pickle
 
-Best params are always saved to models/best_params.json.
+Best params are always saved to src/models/gbt/best_params.json.
 """
 import sys
 import os
 import json
 import pickle
 import argparse
-sys.path.insert(0, os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))))  # repo root
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))))))  # repo root
 
 import numpy as np
 from sklearn.metrics import roc_auc_score
@@ -32,11 +32,11 @@ except ImportError:
         "Install it with:  pip install optuna --break-system-packages"
     )
 
-from src.modeling.temporal_cv import get_temporal_folds
-from src.modeling.dataset import extract_numpy, get_train_val_datasets
+from src.models.gbt.temporal_cv import get_temporal_folds
+from src.models.dataset import extract_numpy, get_train_val_datasets
 
 DATA_PATH   = "data/processed/final_training_data.csv"
-PARAMS_PATH = "models/best_params.json"
+PARAMS_PATH = "src/models/gbt/best_params.json"
 
 
 # ── XGBoost objective ─────────────────────────────────────────────────────────
@@ -137,19 +137,19 @@ def retrain_best(model_type: str, best_params: dict, X_train, y_train):
         import xgboost as xgb
         model = xgb.XGBClassifier(**best_params, random_state=42, eval_metric="auc")
         model.fit(X_train, y_train, verbose=False)
-        path = "models/best_xgb.pkl"
+        path = "src/models/gbt/best_xgb.pkl"
     elif model_type == "catboost":
         from catboost import CatBoostClassifier
         model = CatBoostClassifier(**best_params, random_seed=42,
                                    eval_metric="AUC", verbose=0,
                                    allow_writing_files=False)
         model.fit(X_train, y_train)
-        path = "models/best_catboost.pkl"
+        path = "src/models/gbt/best_catboost.pkl"
     else:
         import lightgbm as lgb
         model = lgb.LGBMClassifier(**best_params, random_state=42, verbose=-1)
         model.fit(X_train, y_train)
-        path = "models/best_lgbm.pkl"
+        path = "src/models/gbt/best_lgbm.pkl"
 
     os.makedirs("models", exist_ok=True)
     with open(path, "wb") as f:
@@ -169,7 +169,7 @@ def main():
                         help="Optuna trials per model  (default: 50)")
     parser.add_argument("--retrain", action="store_true",
                         help="Retrain on full 2021-2025 data after tuning and overwrite "
-                             "models/best_xgb.pkl / models/best_lgbm.pkl")
+                             "src/models/gbt/best_xgb.pkl / models/best_lgbm.pkl")
     args = parser.parse_args()
 
     # ── Use fold[-2] (penultimate year) as the tuning objective ──────────────
