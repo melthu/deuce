@@ -14,10 +14,7 @@ FEATURE_STEPS = [
 ]
 
 TRAIN_STEPS = [
-    ("Training LightGBM",   "src/modeling/train_lgbm.py"),
-    ("Training CatBoost",   "src/modeling/train_catboost.py"),
-    ("Training XGBoost",    "src/modeling/train_xgb.py"),
-    ("Selecting best model (ensemble)", "src/modeling/train_ensemble.py"),
+    ("Selecting & retraining best model (xgb/lgbm/catboost)", "src/modeling/promote.py"),
 ]
 
 TUNE_STEPS = [
@@ -88,8 +85,8 @@ def main():
                 print(f"\n[ERROR] tune step failed (exit code {result.returncode}). Pipeline halted.")
                 sys.exit(result.returncode)
             print(f"[tune] Done in {elapsed:.1f}s")
-            # Rebuild ensemble with newly tuned models
-            run_steps([("Selecting best model (ensemble)", "src/modeling/train_ensemble.py")],
+            # Re-select the production model with the newly tuned params
+            run_steps([("Selecting best model", "src/modeling/promote.py")],
                       step_offset=0, total_steps=1)
 
     total = time.time() - pipeline_start

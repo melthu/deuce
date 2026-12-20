@@ -29,7 +29,7 @@ site/data/
 models/*
 !models/best_model.pkl
 !models/best_params.json
-experiments/results/
+tools/results/
 notes.md
 explainer.html
 review/

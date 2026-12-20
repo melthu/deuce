@@ -5,7 +5,7 @@ Elo is the single strongest input the model has: logistic regression on
 0.733. Until now its constants were hand-set - K by tier, a 400-point scale,
 1500 for everyone - and had never been fit to anything.
 
-`experiments/run_elo.py` fits them against out-of-sample match outcomes,
+`tools/run_elo.py` fits them against out-of-sample match outcomes,
 scoring the raw expectancy with no model on top. Selected on 2019-2023 and
 reported on 2024-2026, which the fit never saw:
 
@@ -29,8 +29,8 @@ much a result should move a rating. The old K_BY_TIER lookup spread K from 20
 at a Super 100 to 50 at the World Tour Finals; that spread was doing almost
 nothing, and most of the gain here comes from margin of victory instead.
 
-Re-fit with `python3 experiments/run_elo.py` if the corpus grows a lot; the
-parameters land in experiments/results/elo.json.
+Re-fit with `python3 tools/run_elo.py` if the corpus grows a lot; the
+parameters land in tools/results/elo.json.
 """
 import math
 import re
