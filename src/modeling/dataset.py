@@ -12,7 +12,7 @@ from src.pipeline import rounds
 try:
     import torch
     from torch.utils.data import Dataset as _TorchDataset
-except ImportError:        # torch is optional - only the DeepFM/TabNet paths need it
+except ImportError:        # torch is optional - only tensor iteration needs it
     torch = None
     _TorchDataset = object
 

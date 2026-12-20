@@ -36,7 +36,7 @@ from src.pipeline import elo as elo_model
 from src.pipeline.feature_engineering import _parse_score, order_by_round
 
 RAW_PATH = "data/raw/raw_matches.csv"
-RESULTS = "experiments/results/elo.json"
+RESULTS = "tools/results/elo.json"
 
 # Split so the parameters are never chosen on the years used to report them.
 SELECT_YEARS = (2019, 2020, 2021, 2022, 2023)

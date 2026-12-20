@@ -15,8 +15,7 @@ classifiers = [
 
 # The default install is what the scheduled refresh needs: scrape, engineer
 # features, train the gradient-boosted candidates, and precompute the static
-# payload. Deliberately no torch - `dataset.py` imports it lazily and only
-# TabNet needs it, so CI installs in a fraction of the time.
+# payload. No torch.
 dependencies = [
     "numpy",
     "pandas",
@@ -30,8 +29,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Neural candidate. Heavy, and never on the scheduled path.
-deep = ["torch", "pytorch-tabnet"]
 # Optuna search + the plots used when reading results locally.
 research = ["optuna", "matplotlib", "plotly"]
 dev = ["pytest", "hypothesis", "playwright"]  # playwright: tools/smoke_site.py

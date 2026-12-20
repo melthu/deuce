@@ -1,6 +1,6 @@
 """Regenerate the README's evaluation figures from the real corpus.
 
-    python3 analysis/make_figures.py
+    python3 evaluation/figures/make_figures.py
 
 Every number is measured here, so a figure cannot drift from the data behind it.
 Re-run after the corpus grows. Needs matplotlib (the [research] extra).
@@ -8,7 +8,7 @@ Re-run after the corpus grows. Needs matplotlib (the [research] extra).
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import matplotlib
 matplotlib.use("Agg")

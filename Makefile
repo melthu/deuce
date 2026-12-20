@@ -1,6 +1,6 @@
-.PHONY: install test data update features train train_tabnet export site all simulate cv tune eval gate smoke proofs monitor help
+.PHONY: install test data update features train export site all simulate cv tune eval gate smoke proofs monitor help
 
-install:     ## Install deps (extras: [deep] TabNet, [research] Optuna, [dev] pytest)
+install:     ## Install deps (extras: [research] Optuna, [dev] pytest)
 	python3 -m pip install .
 
 data:        ## Scrape Wikipedia + rebuild raw CSV (full rescrape)
@@ -12,11 +12,8 @@ update:      ## Incremental refresh: new/pending/recent tournaments only
 features:    ## Re-engineer features + mirror dataset
 	python3 run_pipeline.py --features
 
-train:       ## Train all models, save best to models/best_model.pkl
-	python3 src/modeling/train_lgbm.py && python3 src/modeling/train_catboost.py && python3 src/modeling/train_xgb.py && python3 src/modeling/train_ensemble.py
-
-train_tabnet: ## Train TabNet and re-run ensemble selection
-	python3 src/modeling/train_tabnet.py && python3 src/modeling/train_ensemble.py
+train:       ## Benchmark xgb/lgbm/catboost, retrain the best into models/best_model.pkl
+	python3 src/modeling/promote.py
 
 export:      ## Precompute the static site payload (incremental; --force to rebuild)
 	python3 src/serving/export_static.py $(ARGS)
