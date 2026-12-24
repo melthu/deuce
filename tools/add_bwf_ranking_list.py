@@ -47,8 +47,13 @@ ALIASES = {
 }
 
 
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue"})
+
+
 def _key(name: str) -> str:
-    return re.sub(r"[^a-z]", "", fold_ascii(name).lower().replace("æ", "ae").replace("ø", "o"))
+    # BWF writes German umlauts out ("Kai SCHAEFER", "Tobias KUENZI"), so spell
+    # them out on both sides before dropping accents.
+    return re.sub(r"[^a-z]", "", fold_ascii(name.translate(_UMLAUTS)).lower())
 
 
 def match_names(bwf_names, corpus: pd.DataFrame) -> dict:

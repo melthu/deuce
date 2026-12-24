@@ -6,12 +6,12 @@ Scored: every contested match from 2021 through 2026-12-09 (5,457 matches), each
 
 | Model | Log loss | vs kalman_rankings | Accuracy | Calibration error | What it is |
 |---|---|---|---|---|---|
-| `kalman_rankings` | 0.5867 | incumbent | 68.2% | 0.0146 | Kalman, extra events, juniors and BWF ranking points: `kalman_juniors` plus the log of each player's BWF ranking points from the last list published before the tournament started (A minus B). |
-| `kalman_juniors` | 0.5879 | +0.0011 [-0.0018, +0.0042] | 68.2% | 0.0159 | Kalman plus extra events plus junior results: `kalman_extra`, with one more input, how a player did at the World, Asian and European junior championships, which counts most for players new to the World Tour. |
-| `kalman_extra` | 0.5892 | +0.0025 [-0.0007, +0.0057] | 67.8% | 0.0174 | Kalman plus extra events: the `kalman` candidate, with continental championships and multi-sport Games (Asian, Commonwealth, Pan American, European and SEA Games, the Olympics) fed into the rating as well. |
-| `kalman` | 0.5928 | +0.0060 [+0.0021, +0.0100] | 67.5% | 0.0160 | No Elo: a Kalman-filter rating fitted on points won, plus the P6 inputs other than Elo, in a symmetric logistic regression. |
-| `p6` | 0.5975 | +0.0108 [+0.0058, +0.0157] | 67.2% | 0.0192 | P6: symmetric logistic regression on the Elo logit plus five A-minus-B differences (form, point difference, log rest days, seeded, home). |
-| `production` | 0.6023 | +0.0156 [+0.0097, +0.0214] | 67.1% | 0.0243 | The model the site shipped until Dec 2026: the tuned LightGBM from src/models/gbt/best_params.json on all 31 engineered features plus tier, round and player ids, trained on mirrored rows (each match seen from both sides), as src/models/gbt/promote.py does. |
-| `elo` | 0.6090 | +0.0222 [+0.0150, +0.0301] | 65.8% | 0.0284 | Elo alone: the pipeline's fitted Elo expectancy, with nothing fitted on top. |
+| `kalman_rankings` | 0.5851 | incumbent | 68.5% | 0.0129 | Kalman, extra events, juniors and BWF ranking points: `kalman_juniors` plus the log of each player's BWF ranking points from the last list published before the tournament started (A minus B). |
+| `kalman_juniors` | 0.5877 | +0.0026 [-0.0002, +0.0055] | 68.3% | 0.0177 | Kalman plus extra events plus junior results: `kalman_extra`, with one more input, how a player did at the World, Asian and European junior championships, which counts most for players new to the World Tour. |
+| `kalman_extra` | 0.5890 | +0.0040 [+0.0009, +0.0071] | 67.9% | 0.0168 | Kalman plus extra events: the `kalman` candidate, with continental championships and multi-sport Games (Asian, Commonwealth, Pan American, European and SEA Games, the Olympics) fed into the rating as well. |
+| `kalman` | 0.5926 | +0.0075 [+0.0033, +0.0117] | 67.5% | 0.0172 | No Elo: a Kalman-filter rating fitted on points won, plus the P6 inputs other than Elo, in a symmetric logistic regression. |
+| `p6` | 0.5970 | +0.0119 [+0.0069, +0.0171] | 67.1% | 0.0194 | P6: symmetric logistic regression on the Elo logit plus five A-minus-B differences (form, point difference, log rest days, seeded, home). |
+| `production` | 0.6030 | +0.0179 [+0.0122, +0.0237] | 67.1% | 0.0235 | The model the site shipped until Dec 2026: the tuned LightGBM from src/models/gbt/best_params.json on all 31 engineered features plus tier, round and player ids, trained on mirrored rows (each match seen from both sides), as src/models/gbt/promote.py does. |
+| `elo` | 0.6086 | +0.0235 [+0.0162, +0.0312] | 65.9% | 0.0285 | Elo alone: the pipeline's fitted Elo expectancy, with nothing fitted on top. |
 
-Data fingerprint `3b38335b14c9`.
+Data fingerprint `9693fd05741d`.

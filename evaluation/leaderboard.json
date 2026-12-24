@@ -1,109 +1,109 @@
 {
- "fingerprint": "3b38335b14c9",
+ "fingerprint": "9693fd05741d",
  "models": {
   "elo": {
    "about": "Elo alone: the pipeline's fitted Elo expectancy, with nothing fitted on top.",
-   "commit": "cca186b",
-   "delta": "+0.0222 [+0.0150, +0.0301]",
+   "commit": "2467b87",
+   "delta": "+0.0235 [+0.0162, +0.0312]",
    "metrics": {
-    "accuracy": 0.6584203774967932,
-    "auc": 0.7281661327858368,
-    "brier": 0.21087623195568458,
-    "calibration_error": 0.028375509437419812,
-    "log_loss": 0.6089603531977821,
+    "accuracy": 0.6591533809785597,
+    "auc": 0.7285545848359929,
+    "brier": 0.21072532534748342,
+    "calibration_error": 0.028495215136521895,
+    "log_loss": 0.6085898917602602,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-24",
    "source": "09e109e6d01b"
   },
   "kalman": {
    "about": "No Elo: a Kalman-filter rating fitted on points won, plus the P6 inputs other than Elo, in a symmetric logistic regression.",
-   "commit": "cca186b",
-   "delta": "+0.0060 [+0.0021, +0.0100]",
+   "commit": "2467b87",
+   "delta": "+0.0075 [+0.0033, +0.0117]",
    "metrics": {
-    "accuracy": 0.6754627084478652,
-    "auc": 0.7452462659693969,
-    "brier": 0.20422249184814648,
-    "calibration_error": 0.015961247713360535,
-    "log_loss": 0.5927884562748396,
+    "accuracy": 0.6752794575774235,
+    "auc": 0.7454967241573909,
+    "brier": 0.20412834974262198,
+    "calibration_error": 0.017180713364628952,
+    "log_loss": 0.5925863873895674,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-24",
    "source": "97834be3297d"
   },
   "kalman_extra": {
    "about": "Kalman plus extra events: the `kalman` candidate, with continental championships and multi-sport Games (Asian, Commonwealth, Pan American, European and SEA Games, the Olympics) fed into the rating as well.",
-   "commit": "cca186b",
-   "delta": "+0.0025 [-0.0007, +0.0057]",
+   "commit": "2467b87",
+   "delta": "+0.0040 [+0.0009, +0.0071]",
    "metrics": {
-    "accuracy": 0.6776617188931647,
-    "auc": 0.7507132818084586,
-    "brier": 0.20230934380657392,
-    "calibration_error": 0.017404002081010384,
-    "log_loss": 0.5891953655487325,
+    "accuracy": 0.6789444749862562,
+    "auc": 0.7508933322225746,
+    "brier": 0.20224112061738375,
+    "calibration_error": 0.016798695447298086,
+    "log_loss": 0.589044990806786,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-24",
    "source": "f6496f38a572"
   },
   "kalman_juniors": {
    "about": "Kalman plus extra events plus junior results: `kalman_extra`, with one more input, how a player did at the World, Asian and European junior championships, which counts most for players new to the World Tour.",
-   "commit": "cca186b",
-   "delta": "+0.0011 [-0.0018, +0.0042]",
+   "commit": "2467b87",
+   "delta": "+0.0026 [-0.0002, +0.0055]",
    "metrics": {
-    "accuracy": 0.682059739783764,
-    "auc": 0.7521382330336077,
-    "brier": 0.20178784994871984,
-    "calibration_error": 0.01588304485906957,
-    "log_loss": 0.5878880902283983,
+    "accuracy": 0.6826094923950888,
+    "auc": 0.7523646397110594,
+    "brier": 0.20169592730850555,
+    "calibration_error": 0.017670769010829514,
+    "log_loss": 0.5876726688077313,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-24",
    "source": "f41f635c5d19"
   },
   "kalman_rankings": {
    "about": "Kalman, extra events, juniors and BWF ranking points: `kalman_juniors` plus the log of each player's BWF ranking points from the last list published before the tournament started (A minus B).",
-   "commit": "2feef04",
+   "commit": "2467b87",
    "delta": "incumbent",
    "metrics": {
-    "accuracy": 0.682059739783764,
-    "auc": 0.7540127056471334,
-    "brier": 0.2011689182420172,
-    "calibration_error": 0.014590282354298607,
-    "log_loss": 0.5867387210202187,
+    "accuracy": 0.6846252519699468,
+    "auc": 0.7560706550072827,
+    "brier": 0.2004361686931445,
+    "calibration_error": 0.01291902490937483,
+    "log_loss": 0.5850769706684105,
     "n": 5457
    },
-   "recorded": "2026-12-20",
-   "source": "84dd1356d35e"
+   "recorded": "2026-12-24",
+   "source": "3c6b7a8ca28c"
   },
   "p6": {
    "about": "P6: symmetric logistic regression on the Elo logit plus five A-minus-B differences (form, point difference, log rest days, seeded, home).",
-   "commit": "cca186b",
-   "delta": "+0.0108 [+0.0058, +0.0157]",
+   "commit": "2467b87",
+   "delta": "+0.0119 [+0.0069, +0.0171]",
    "metrics": {
-    "accuracy": 0.6716144401685908,
-    "auc": 0.7404759377401792,
-    "brier": 0.20611329158177447,
-    "calibration_error": 0.0191581542335257,
-    "log_loss": 0.5975469216016791,
+    "accuracy": 0.6714311892981492,
+    "auc": 0.7410941556173041,
+    "brier": 0.20588862302329927,
+    "calibration_error": 0.019427564984319842,
+    "log_loss": 0.5970213806166247,
     "n": 5457
    },
-   "recorded": "2026-12-17",
+   "recorded": "2026-12-24",
    "source": "b4c264ee49d2"
   },
   "production": {
    "about": "The model the site shipped until Dec 2026: the tuned LightGBM from src/models/gbt/best_params.json on all 31 engineered features plus tier, round and player ids, trained on mirrored rows (each match seen from both sides), as src/models/gbt/promote.py does.",
-   "commit": "2feef04",
-   "delta": "+0.0156 [+0.0097, +0.0214]",
+   "commit": "2467b87",
+   "delta": "+0.0179 [+0.0122, +0.0237]",
    "metrics": {
-    "accuracy": 0.6708814366868243,
-    "auc": 0.7375120257552712,
-    "brier": 0.20782330786331404,
-    "calibration_error": 0.024302294738015647,
-    "log_loss": 0.6023425286523671,
+    "accuracy": 0.6706981858163826,
+    "auc": 0.737003047420442,
+    "brier": 0.2080715981880388,
+    "calibration_error": 0.02353505495978846,
+    "log_loss": 0.6029819875395669,
     "n": 5457
    },
-   "recorded": "2026-12-20",
+   "recorded": "2026-12-24",
    "source": "78646c23e8ad"
   }
  },
