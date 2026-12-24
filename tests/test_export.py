@@ -506,3 +506,30 @@ def test_player_form_entry_reads_chance_and_score_from_the_shard(tmp_path):
     # No shard on disk: the entry still says where, just without chance or score.
     e = form_entry("B", {**row, "tournament": "Other Open"}, str(tmp_path), {})
     assert e["t"] == "Other Open" and "p" not in e and "slug" not in e
+
+
+def test_ranking_upset_needs_a_top_player_and_a_big_points_gap():
+    """'Upset' on the site means a ranking upset, not a model miss: a top-50
+    player (32,500+ points) beaten by one with a third of the points or fewer.
+    Outside the top 200 is 0 points; an unknown ranking is never an upset."""
+    from src.serving.export_static import ranking_upset
+    assert ranking_upset(20_000, 80_000)            # ~#100 beats a top-10 player
+    assert ranking_upset(0, 43_000)                 # unranked beats a top-50 player
+    assert not ranking_upset(30_000, 80_000)        # more than a third
+    assert not ranking_upset(5_000, 30_000)         # loser outside the top 50
+    assert not ranking_upset(None, 90_000)          # winner's ranking unknown
+    assert not ranking_upset(10_000, None)
+
+
+def test_never_matched_names_are_unknown_not_unranked(tmp_path):
+    from src.serving.export_static import load_ranking_points
+    rows = ["tournament,start_date,list_age_days,player,points"]
+    rows += [f"T{i},2026-01-0{i + 1},7,Always Missing," for i in range(5)]
+    rows += ["T0,2026-01-01,7,Real Unranked,", "T1,2026-01-02,7,Real Unranked,12000",
+             "T0,2026-01-01,7,Top Player,80000"]
+    p = tmp_path / "pts.csv"
+    p.write_text("\n".join(rows) + "\n")
+    pts = load_ranking_points(str(p))
+    assert pts[("T0", "Always Missing")] is None
+    assert pts[("T0", "Real Unranked")] == 0
+    assert pts[("T0", "Top Player")] == 80_000

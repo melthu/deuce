@@ -159,6 +159,17 @@ const roundLabel = (round, n) =>
   (['final', 'semi-finals', 'quarter-finals', GROUP_ROUND].includes(round) ? ROUND_NAME[round] : `Last ${n}`);
 
 const winnerOf = m => (m.pending ? null : m.a_won ? m.a : m.b);
+const ptsText = p => (p ? `${p.toLocaleString('en')}` : 'none (outside the top 200)');
+// An upset in the everyday sense, by BWF world ranking points, separate from
+// whether the model called the match. Mirrors ranking_upset in
+// export_static.py: a player with top-50 points (32,500+) beaten by one with a
+// third of them or less; outside the top 200 counts as none.
+function rankUpset(m) {
+  if (m.pending || m.wo) return false;
+  const [w, l] = m.a_won ? [m.a_pts, m.b_pts] : [m.b_pts, m.a_pts];
+  return l != null && l >= 32500 && w != null && w * 3 <= l;
+}
+const upsetLine = m => (m.a_won ? [m.a_pts, m.b_pts] : [m.b_pts, m.a_pts]);
 const calledOf = m => (m.pending || m.wo ? null : (m.p > 0.5) === !!m.a_won);
 
 function championOf(doc) {
@@ -285,10 +296,11 @@ function matchCell(m, doc, live) {
   let tag = null;
   if (m.pending) tag = live && !unknown ? h('span.tag.today', 'Not played') : null;
   else if (m.wo) tag = h('span.tag', m.score ? 'Retired' : 'Walkover');
-  else if (!called) tag = h('span.tag.upset', 'Upset');
+  else if (rankUpset(m)) tag = h('span.tag.rupset', { title: `BWF ranking points: winner ${ptsText(upsetLine(m)[0])}, loser ${ptsText(upsetLine(m)[1])}` }, 'Upset');
   const aWon = m.pending ? null : !!m.a_won;
   const label = `${m.a} ${unknown ? '' : pct(m.p)} vs ${m.b} ${unknown ? '' : pct(1 - m.p)}`
-    + (m.pending ? ', not played yet' : `, ${winnerOf(m)} won` + (called === false ? ', upset' : ''));
+    + (m.pending ? ', not played yet' : `, ${winnerOf(m)} won` + (called === false ? ', model missed' : '')
+      + (rankUpset(m) ? ', upset by world ranking' : ''));
   return h(`button.m${m.pending ? '.pending' : ''}`,
     { type: 'button', 'data-mi': m.i, 'aria-pressed': String(state.selected === m.i), 'aria-label': label,
       onclick: () => selectMatch(m.i) },
@@ -334,12 +346,13 @@ function renderRail(doc, m, live) {
     const href = playerHref(name);
     return h(href ? 'a.who' : 'span.who', { href, class: on ? 'who on' : 'who' }, name, nat ? h('small', nat) : null);
   };
+  const wr = (p, on) => (p == null ? null : h(`div.wr${on ? '.on' : ''}`, p ? `${p.toLocaleString('en')} BWF ranking points` : 'Outside the BWF top 200'));
   const onA = won !== false, onB = won !== true;
   rail.append(
     h('div.rd', `${ROUND_ONE[m.round] || m.round} · ${doc.tournament}`),
     h('div.pair',
-      who(m.a, m.a_nat, onA), h(`div.pct.num${onA ? '.on' : ''}`, unknown ? '–' : pct(m.p)),
-      who(m.b, m.b_nat, onB), h(`div.pct.num${onB ? '.on' : ''}`, unknown ? '–' : pct(1 - m.p))));
+      h('div', who(m.a, m.a_nat, onA), wr(m.a_pts, onA)), h(`div.pct.num${onA ? '.on' : ''}`, unknown ? '–' : pct(m.p)),
+      h('div', who(m.b, m.b_nat, onB), wr(m.b_pts, onB)), h(`div.pct.num${onB ? '.on' : ''}`, unknown ? '–' : pct(1 - m.p))));
   if (!unknown) rail.append(h('div.split', h('i', { style: { width: (m.p * 100).toFixed(1) + '%' } }), h('i')));
 
   const fav = m.p >= 0.5 ? m.a : m.b, favp = pct(Math.max(m.p, 1 - m.p));
@@ -349,8 +362,9 @@ function renderRail(doc, m, live) {
   else if (m.pending) verdict = h('p.verdict', h('b', 'Not played yet. '), `Favourite: ${fav} (${favp}).`);
   else if (m.wo) verdict = h('p.verdict', h('b', m.score ? 'Retired. ' : 'Walkover. '),
     `${winnerOf(m)} went through. Not counted in the track record.`, h('span.sc.num', m.score || ''));
-  else verdict = h('p.verdict', h(`b.${called ? 'g' : 'o'}`, called ? 'Favourite won. ' : 'Upset. '),
+  else verdict = h('p.verdict', h(`b.${called ? 'g' : 'o'}`, called ? 'Model called it. ' : 'Model missed. '),
     called ? `${fav} was favoured at ${favp}.` : `${fav} was favoured at ${favp}. ${winnerOf(m)} won.`,
+    rankUpset(m) ? h('span.rline', h('b', 'Upset. '), `BWF ranking points: ${winnerOf(m)} ${ptsText(upsetLine(m)[0])}, ${m.a_won ? m.b : m.a} ${ptsText(upsetLine(m)[1])}.`) : null,
     h('span.sc.num', m.score || ''));
   rail.append(verdict);
 
@@ -533,7 +547,8 @@ function renderTournament(main) {
       h('a', { href: `#/t/${doc.slug}/odds`, 'aria-current': odds ? 'page' : null }, 'Title chances')),
     odds ? null : h('div.legend',
       h('span', "Numbers are each player's chance before the match."),
-      h('span', h('i.g'), 'Favourite won'), h('span', h('i.o'), 'Upset'))));
+      h('span', h('i.g'), 'Model called it'), h('span', h('i.o'), 'Model missed'),
+      h('span', h('span.tag.rupset', 'Upset'), ' Beat a player ranked far higher'))));
   main.append(odds ? renderOdds(doc) : renderDraw(doc, live));
 }
 
@@ -649,12 +664,18 @@ async function renderRecord(main, year) {
           h('div.mark', { style: { left: `calc(${Math.max(0, Math.min(100, (act * 100 - 50) * 2)).toFixed(1)}% - 1px)` } })),
         h('span.v', h('b', `${Math.round(act * 100)}%`), h('span', ` won (${b.n})`)));
     }));
-  const ups = h('section', h('h2', `Biggest upsets of ${S.season}`), h('p', "The winner's chance before the match."),
+  const rups = (S.rank_upsets || []).length ? h('section', h('h2', `Biggest upsets of ${S.season}`),
+    h('p', 'By BWF world ranking points on the list before each tournament.'),
+    S.rank_upsets.map(u => h('a.rw.ups', { href: `#/t/${u.slug}` },
+      h('div', h('div', h('b', u.winner), ` beat ${u.loser}`),
+        h('div.s', `${u.tournament} · ${(ROUND_NAME[u.round] || u.round).toLowerCase()}${u.score ? ' · ' + u.score : ''}`)),
+      h('div.p.num', u.winner_pts ? Math.round(u.winner_pts / 1000) + 'k' : 'Unranked', h('small', `vs ${Math.round(u.loser_pts / 1000)}k points`))))) : null;
+  const ups = h('section', h('h2', `Model's biggest misses of ${S.season}`), h('p', "The winner's chance before the match."),
     S.upsets.map(u => h('a.rw.ups', { href: `#/t/${u.slug}` },
       h('div', h('div', h('b', u.winner), ` beat ${u.loser}`),
         h('div.s', `${u.tournament} · ${(ROUND_NAME[u.round] || u.round).toLowerCase()}${u.score ? ' · ' + u.score : ''}`)),
       h('div.p', pct(u.p), h('small', "winner's chance")))));
-  main.append(h('div.rec-cols', cal, ups));
+  main.append(h('div.rec-cols', cal, rups || ups), rups ? h('div.rec-cols', h('section'), ups) : null);
   const tours = state.index.filter(t => t.date.startsWith(S.season) && t.summary && t.summary.n).reverse();
   main.append(h('section', { style: { paddingTop: '30px' } },
     h('h2', 'By tournament ', h('span', { style: { fontWeight: 400, fontSize: '13px', color: 'var(--mut)' } }, 'favourite won')),

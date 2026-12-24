@@ -20,6 +20,7 @@ Design notes
   semi-final predictions once the quarter-finals are in.
 """
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -71,7 +72,7 @@ STALE_AFTER_DAYS = 21
 
 # Bump when the payload shape or any exported computation changes, so a
 # rerun regenerates files that would otherwise look up to date.
-EXPORT_VERSION = 14
+EXPORT_VERSION = 15
 
 # ...and because a bump is easy to forget, the code that computes a shard is
 # part of its fingerprint too. Changing it rebuilds every shard once (~25 min
@@ -82,6 +83,47 @@ _CODE = ("src/serving/export_static.py", "src/serving/simulate.py",
          "src/pipeline/rounds.py", "src/models/kalman/model.py",
          "data/external/extra_events.csv", "data/external/junior_events.csv",
          "data/external/bwf_ranking_points.csv", "data/external/bwf_ranking_lists.csv")
+
+
+RANKING_POINTS_PATH = "data/external/bwf_ranking_points.csv"
+
+
+@functools.lru_cache(maxsize=None)
+def load_ranking_points(path=RANKING_POINTS_PATH) -> dict:
+    """
+    (tournament, player) -> BWF world ranking points on the list before it
+    started: 0 when the player was outside the top 200, None when unknown.
+
+    An empty row means the player matched no entry on the list. For most that
+    is a player outside the top 200, but a few names never match BWF's
+    spelling at all (Jason Teh, Prannoy H. S. as "Prannoy Kumar"): a player
+    with five or more rows and not one matched is unknown, not unranked, or
+    every match he wins would read as an upset.
+    """
+    w = pd.read_csv(path)
+    rows = w.groupby("player")["points"].agg(["size", "count"])
+    unmatched = set(rows[(rows["count"] == 0) & (rows["size"] >= 5)].index)
+    return {(r.tournament, r.player): (None if r.player in unmatched else 0) if pd.isna(r.points)
+            else int(r.points) for r in w.itertuples()}
+
+
+# About the 50th player's points on the World Tour scale (32,540 on the
+# 15 Dec 2026 list), so "a top-50 player".
+UPSET_LOSER_POINTS = 32_500
+
+
+def ranking_upset(winner_pts, loser_pts) -> bool:
+    """
+    An upset in the everyday sense, separate from whether the model called the
+    match: a player with top-50 ranking points beaten by one holding a third of
+    them or less. Outside the top 200 counts as no points (0); unknown (None)
+    is never an upset. #1 losing to #5 is
+    not an upset; a top-20 player losing to someone around #100, or to an
+    unranked qualifier, is.
+    """
+    if loser_pts is None or loser_pts < UPSET_LOSER_POINTS or winner_pts is None:
+        return False
+    return winner_pts * 3 <= loser_pts
 
 
 def _code_hash() -> str:
@@ -280,6 +322,7 @@ def export_tournament(cfg_row, df, raw, nat_map, served, pre, out_dir):
     # Scores are stored winner-perspective, so they read correctly regardless
     # of which way round this frame happens to hold the pair.
     seeds, scores = {}, {}
+    ranking_pts = load_ranking_points()
     day_raw = raw[raw["tournament"] == name]
     for _, r in day_raw.iterrows():
         for side in ("a", "b"):
@@ -309,6 +352,9 @@ def export_tournament(cfg_row, df, raw, nat_map, served, pre, out_dir):
             "round": rnd, "a": pa, "b": pb,
             "a_nat": nat_map.get(pa, ""), "b_nat": nat_map.get(pb, ""),
             "a_seed": seeds.get(pa), "b_seed": seeds.get(pb),
+            # BWF ranking points before the event: 0 = outside the top 200,
+            # None = unknown (a name that never matched, or no list on file).
+            "a_pts": ranking_pts.get((name, pa)), "b_pts": ranking_pts.get((name, pb)),
             "a_elo": round(float(rstats[pa]["elo"]), 1) if pa in rstats else None,
             "b_elo": round(float(rstats[pb]["elo"]), 1) if pb in rstats else None,
             "p": round(float(p), 4),
@@ -760,7 +806,7 @@ def export_record(index, out_dir):
         if not doc:
             continue
         s = seasons.setdefault(row["date"][:4], {"bins": [[0, 0] for _ in range(5)],
-                                                  "upsets": []})
+                                                  "upsets": [], "rank_upsets": []})
         for m in doc["matches"]:
             if m["pending"] or m["wo"] or is_placeholder(m["a"]) or is_placeholder(m["b"]):
                 continue
@@ -769,17 +815,24 @@ def export_record(index, out_dir):
             b = s["bins"][min(4, int((fp - .5) * 10))]
             b[0] += 1
             b[1] += fav_won
+            wr, lr = (m.get("a_pts"), m.get("b_pts")) if m["a_won"] else (m.get("b_pts"), m.get("a_pts"))
+            entry = {
+                "winner": m["a"] if m["a_won"] else m["b"],
+                "loser": m["b"] if m["a_won"] else m["a"],
+                "p": round(m["p"] if m["a_won"] else 1 - m["p"], 4), "slug": row["slug"],
+                "tournament": row["name"], "round": m["round"],
+                "score": m["score"], "winner_pts": wr, "loser_pts": lr}
+            # Two lists: the model's worst misses, and upsets by world ranking.
             if not fav_won:
-                s["upsets"].append({
-                    "winner": m["a"] if m["a_won"] else m["b"],
-                    "loser": m["b"] if m["a_won"] else m["a"],
-                    "p": round(1 - fp, 4), "slug": row["slug"],
-                    "tournament": row["name"], "round": m["round"],
-                    "score": m["score"]})
+                s["upsets"].append(entry)
+            if ranking_upset(wr, lr):
+                s["rank_upsets"].append(entry)
     out = []
     for year in sorted(seasons, reverse=True):
         s = seasons[year]
         s["upsets"].sort(key=lambda u: u["p"])
+        # Biggest gap first: the smallest share of the loser's points.
+        s["rank_upsets"].sort(key=lambda u: (u["winner_pts"] or 0) / u["loser_pts"])
         out.append({
             "season": year,
             "n": sum(b[0] for b in s["bins"]),
@@ -787,6 +840,7 @@ def export_record(index, out_dir):
             "bins": [{"lo": 50 + 10 * i, "hi": 60 + 10 * i, "n": b[0], "fav_won": b[1]}
                      for i, b in enumerate(s["bins"])],
             "upsets": s["upsets"][:10],
+            "rank_upsets": s["rank_upsets"][:10],
         })
     return write_json(os.path.join(out_dir, "record.json"), out)
 
