@@ -76,7 +76,7 @@ MANUAL_ALIASES = {
     "Dionysius Rumbaka": "Dionysius Hayom Rumbaka",
     "Nguyễn Tiến Minh": "Nguyen Tien Minh",
     "Arnaud Merkle": "Arnaud Merklé",
-    "Shon Wan Ho": "Shon Wan-ho",
+    "Shon Wan Ho": "Son Wan-ho",
     "S.Sankar Muthusamy Subramanian": "Sankar Subramanian",
     "Pablo Abian": "Pablo Abián",
     "Ygor Coelho de Oliveira": "Ygor Coelho",
@@ -198,6 +198,21 @@ MANUAL_ALIASES = {
     # Thailand; Guwahati Masters 2026 lower-cases the syllable after the
     # hyphen. Never met. Kept under the spelling already in the data.
     "Wongsup Wongsup-in": "Wongsup Wongsup-In",
+
+    # Found by matching our names to BWF's ranking lists (Dec 2026): each pair
+    # is one player under two spellings. Same nationality, never met, and
+    # where both have a BWF profile it is the same one.
+    "Prannoy Kumar": "Prannoy H. S.",            # India; BWF 83950 under both
+    "Shon Wan-ho": "Son Wan-ho",                 # South Korea; both spellings
+                                                 # in one All England 2014 draw
+    "Gurusai Datt": "Gurusai Dutt",              # India; 2010-15 / 2010-22
+    "Sourabh Varma": "Sourabh Verma",            # India; BWF 25925
+    "Korakit Laotrakul": "Korakrit Laotrakul",   # Thailand; BWF's spelling
+    "Gatjra Piliang Fiqihila Cupu": "Gatjra Piliang Fiqihilahi Cupu",  # Indonesia
+    "A Yeligar": "Abhishek Yeligar",             # India; BWF 95489
+    "Abhishek Yelegar": "Abhishek Yeligar",      # India, early 2018
+    "Bhargav S": "Bhargav Somasundara",          # India; one match, 2022
+    "Lee Yun-kyu": "Lee Yun-gyu",                # South Korea; 2018 / 2018-24
     # India; the 2026 Guwahati/Odisha Masters pages drop the middle names the
     # 2025 Odisha Masters page carries. Same nationality, never met, same
     # Indian Super 100 circuit. NOT yet confirmed on the player's Wikipedia
