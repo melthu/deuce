@@ -211,6 +211,10 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .m .mf .tag { font-weight: 600; white-space: nowrap; margin-left: auto; }
 .m .mf .tag.upset { color: var(--ochre-t); }
 .m .mf .tag.today { color: var(--green); }
+/* Upset by world ranking: its own mark, apart from the model's green/ochre. */
+.tag.rupset { display: inline-block; background: var(--ink); color: var(--bg); padding: 0 5px; border-radius: 2px;
+              font-size: 10.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.6; }
+.legend .tag.rupset { margin-right: 4px; }
 
 .rail { flex: 1 1 300px; min-width: 0; max-width: 400px; position: sticky; top: 16px;
         border-top: 1px solid var(--ink); padding-top: 12px; }
@@ -223,6 +227,8 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .rail .who small { font-size: 12px; color: var(--faint); font-weight: 400; margin-left: 4px; }
 .rail .pct { font-size: 26px; font-weight: 600; color: var(--faint); }
 .rail .on { color: var(--ink); font-weight: 600; }
+.rail .wr { font-size: 12px; color: var(--faint); margin-top: 1px; }
+.verdict .rline { display: block; margin-top: 6px; }
 .split { display: flex; height: 6px; gap: 2px; margin: 12px 0 4px; }
 .split i { background: var(--ink); } .split i + i { background: var(--grey); flex: 1; }
 .verdict { font-size: 14px; margin: 14px 0 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
